@@ -1,0 +1,78 @@
+Name     	Atom SRAM decode;
+Partno   	00;
+Date     	11/12/2022;
+Revision 	01;
+Designer 	Ant Goffart;
+Company  	AmberTronic Limited;
+Assembly 	None;
+Location 	U2;
+Device   	g22v10;
+
+/***************************************************************
+
+32K SRAM Expansion for Acorn Atom
+---------------------------------
+
+Based on design by Wolfgang.
+This PAL design replaces IC49, IC5, IC6, IC7 and IC8.
+
+***************************************************************/
+
+/* Inputs */
+
+pin 1		= PHI2 ;
+pin 2		= RW ;
+pin 3		= A13 ;
+pin 4		= A14 ;
+pin 5		= A15 ;
+pin 6		= A12 ;
+pin 7		= A11 ;
+pin 8		= A10 ;
+pin 9		= A8 ;
+pin 10		= A9 ;
+
+pin 13		= !EN_A00 ;
+
+/* Outputs */
+
+pin 14		= !IC4_EN ;
+pin 15		= !BLK0 ;
+pin 16		= !NRDS ;
+pin 17		= !NWDS ;
+pin 18		= !RAMOE ;
+pin 19		= !RAMWE ;
+pin 20		= !VDG ;
+pin 21		= !B8xx ;
+pin 22		= !B4xx ;
+pin 23		= !B0xx ;
+
+/* Equations */
+
+field addr	= [A15..8] ;
+
+low_mem	= addr:[0xxx..7xxx] ;
+block_zero	= addr:[0xxx] ;
+fdc		= addr:[xAxx] ;
+
+
+BLK0		= block_zero ;
+
+IC4_EN		= (BLK0 & fdc & !EN_A00) # addr:[Exxx] ;
+
+B0xx		= addr:[B0xx] ;
+B4xx		= addr:[B4xx] ;
+B8xx		= addr:[B8xx] ;
+
+NWDS		= PHI2 & !RW ;
+
+NRDS		= PHI2 & RW ;
+
+VDG		= addr:[80xx..9Fxx] & PHI2 ;
+
+RAMWE		= low_mem & !BLK0 & NWDS
+		# BLK0 & !fdc & NWDS
+		# BLK0 & EN_A00 & NWDS ;
+
+RAMOE		= low_mem & !BLK0 & RW
+		# BLK0 & !fdc & RW
+		# BLK0 & EN_A00 & RW ;

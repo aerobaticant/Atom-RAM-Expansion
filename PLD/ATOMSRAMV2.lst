@@ -1,0 +1,100 @@
+LISTING FOR LOGIC DESCRIPTION FILE: ATOMSRAMV2.pld                   Page 1
+
+CUPL(WM): Universal Compiler for Programmable Logic
+Version 5.0a Serial# 60008009
+Copyright (c) 1983, 1998 Logical Devices, Inc.
+Created Mon Dec 19 17:02:26 2022
+
+  1:Name            Atom SRAM decode;
+  2:Partno          00;
+  3:Date            11/12/2022;
+  4:Revision        01;
+  5:Designer        Ant Goffart;
+  6:Company         AmberTronic Limited;
+  7:Assembly        None;
+  8:Location        U2;
+  9:Device          g22v10;
+ 10:
+ 11:/***************************************************************
+ 12:
+ 13:32K SRAM Expansion for Acorn Atom
+ 14:---------------------------------
+ 15:
+ 16:Based on design by Wolfgang.
+ 17:This PAL design replaces IC49, IC5, IC6, IC7 and IC8.
+ 18:
+ 19:***************************************************************/
+ 20:
+ 21:/* Inputs */
+ 22:
+ 23:pin 1           = PHI2 ;
+ 24:pin 2           = RW ;
+ 25:pin 3           = A13 ;
+ 26:pin 4           = A14 ;
+ 27:pin 5           = A15 ;
+ 28:pin 6           = A12 ;
+ 29:pin 7           = A11 ;
+ 30:pin 8           = A10 ;
+ 31:pin 9           = A8 ;
+ 32:pin 10          = A9 ;
+ 33:
+ 34:pin 13          = !EN_A00 ;
+ 35:
+ 36:/* Outputs */
+ 37:
+ 38:pin 14          = !IC4_EN ;
+ 39:pin 15          = !BLK0 ;
+ 40:pin 16          = !NRDS ;
+ 41:pin 17          = !NWDS ;
+ 42:pin 18          = !RAMOE ;
+ 43:pin 19          = !RAMWE ;
+ 44:pin 20          = !VDG ;
+ 45:pin 21          = !B8xx ;
+ 46:pin 22          = !B4xx ;
+ 47:pin 23          = !B0xx ;
+ 48:
+ 49:/* Equations */
+ 50:
+ 51:field addr      = [A15..8] ;
+ 52:
+ 53:low_mem = addr:[0xxx..7xxx] ;
+
+LISTING FOR LOGIC DESCRIPTION FILE: ATOMSRAMV2.pld                   Page 2
+
+CUPL(WM): Universal Compiler for Programmable Logic
+Version 5.0a Serial# 60008009
+Copyright (c) 1983, 1998 Logical Devices, Inc.
+Created Mon Dec 19 17:02:26 2022
+
+ 54:block_zero      = addr:[0xxx] ;
+ 55:fdc             = addr:[xAxx] ;
+ 56:
+ 57:
+ 58:BLK0            = block_zero ;
+ 59:
+ 60:IC4_EN          = (BLK0 & fdc & !EN_A00) # addr:[Exxx] ;
+ 61:
+ 62:B0xx            = addr:[B0xx] ;
+ 63:B4xx            = addr:[B4xx] ;
+ 64:B8xx            = addr:[B8xx] ;
+ 65:
+ 66:NWDS            = PHI2 & !RW ;
+ 67:
+ 68:NRDS            = PHI2 & RW ;
+ 69:
+ 70:VDG             = addr:[80xx..9Fxx] & PHI2 ;
+ 71:
+ 72:RAMWE           = low_mem & !BLK0 & NWDS
+ 73:                # BLK0 & !fdc & NWDS
+ 74:                # BLK0 & EN_A00 & NWDS ;
+ 75:
+ 76:RAMOE           = low_mem & !BLK0 & RW
+ 77:                # BLK0 & !fdc & RW
+ 78:                # BLK0 & EN_A00 & RW ;
+ 79:
+ 80:
+
+
+
+Jedec Fuse Checksum       (a34e)
+Jedec Transmit Checksum   (03b6)
